@@ -1,0 +1,1335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🍔 等下吃什么？</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'ZCOOL KuaiLe', 'PingFang SC', 'Microsoft YaHei', cursive, sans-serif;
+    background: #FFF8E7;
+    background-image:
+      radial-gradient(circle, #FFE0B2 1px, transparent 1px),
+      radial-gradient(circle, #FFCC80 1.5px, transparent 1.5px);
+    background-size: 44px 44px, 66px 66px;
+    background-position: 0 0, 33px 33px;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 16px;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* ===== Header ===== */
+  .header {
+    background: linear-gradient(135deg, #FF8A65, #FF7043);
+    border: 4px solid #5D4037;
+    border-radius: 30px;
+    padding: 30px 24px 24px;
+    text-align: center;
+    box-shadow: 0 8px 0 #5D4037, 0 10px 24px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+    position: relative;
+    overflow: visible;
+  }
+
+  .header::before {
+    content: '🍽️';
+    position: absolute;
+    top: -24px;
+    left: 20px;
+    font-size: 42px;
+    animation: bounceIcon 1s ease-in-out infinite;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.1));
+  }
+
+  .header::after {
+    content: '🥢';
+    position: absolute;
+    top: -24px;
+    right: 20px;
+    font-size: 42px;
+    animation: bounceIcon 1s ease-in-out 0.3s infinite;
+    filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.1));
+  }
+
+  @keyframes bounceIcon {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    30% { transform: translateY(-14px) rotate(-5deg); }
+    50% { transform: translateY(0) rotate(0deg); }
+    70% { transform: translateY(-7px) rotate(5deg); }
+  }
+
+  .header h1 {
+    font-size: 38px;
+    color: #FFF;
+    text-shadow: 3px 3px 0 #BF360C, 5px 5px 0 rgba(0,0,0,0.08);
+    letter-spacing: 6px;
+    margin-bottom: 6px;
+  }
+
+  .header .subtitle {
+    color: #FFE0B2;
+    font-size: 14px;
+    letter-spacing: 3px;
+  }
+
+  /* ===== Location Card ===== */
+  .location-card {
+    background: #FFF;
+    border: 3px solid #E0E0E0;
+    border-radius: 20px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 4px 0 #E0E0E0;
+    transition: all 0.3s ease;
+  }
+
+  .location-card.loading {
+    border-color: #FFB74D;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .location-card.ready {
+    border-color: #81C784;
+    box-shadow: 0 4px 0 #66BB6A;
+  }
+
+  .location-card.error {
+    border-color: #EF9A9A;
+    box-shadow: 0 4px 0 #E57373;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 4px 0 #FFB74D; }
+    50% { transform: scale(1.015); box-shadow: 0 4px 12px rgba(255,183,77,0.5); }
+  }
+
+  .location-emoji {
+    font-size: 36px;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #FFF3E0;
+    border-radius: 50%;
+  }
+
+  .location-info { flex: 1; min-width: 0; position: relative; }
+
+  .location-text {
+    font-size: 14px;
+    color: #5D4037;
+    line-height: 1.5;
+    word-break: break-all;
+    font-weight: bold;
+  }
+
+  .location-detail {
+    font-size: 10px;
+    color: #BCAAA4;
+    margin-top: 2px;
+    letter-spacing: 1px;
+  }
+
+  .location-count {
+    background: #E0E0E0;
+    color: #FFF;
+    border-radius: 50%;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: bold;
+    flex-shrink: 0;
+    box-shadow: 0 3px 0 #BDBDBD;
+    line-height: 1;
+  }
+  .location-count small {
+    font-size: 9px;
+    font-weight: normal;
+    letter-spacing: 1px;
+  }
+  .location-count.has-data {
+    background: #81C784;
+    box-shadow: 0 3px 0 #4CAF50;
+  }
+
+  /* ===== Manual Input ===== */
+  .manual-toggle {
+    font-size: 12px;
+    color: #FF8A65;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .manual-toggle:hover { color: #E64A19; }
+
+  .address-input {
+    font-family: inherit;
+    font-size: 13px;
+    width: 100%;
+    padding: 8px 12px;
+    border: 2px solid #FFCC80;
+    border-radius: 12px;
+    outline: none;
+    color: #5D4037;
+    background: #FFFBF5;
+    letter-spacing: 1px;
+  }
+  .address-input:focus { border-color: #FF8A65; }
+
+  .suggest-list {
+    position: absolute;
+    z-index: 10;
+    background: #FFF;
+    border: 2px solid #FFCC80;
+    border-radius: 12px;
+    max-height: 180px;
+    overflow-y: auto;
+    width: calc(100% - 90px);
+    display: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+  .suggest-list.show { display: block; }
+  .suggest-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    font-size: 13px;
+    color: #5D4037;
+    border-bottom: 1px solid #FFF3E0;
+    letter-spacing: 1px;
+  }
+  .suggest-item:hover { background: #FFF3E0; }
+  .suggest-item:last-child { border-bottom: none; }
+
+  /* ===== Category Tabs ===== */
+  .category-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    justify-content: center;
+  }
+  .cat-tab {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 20px;
+    border-radius: 20px;
+    border: 2px solid #FFECB3;
+    background: #FFF;
+    color: #8D6E63;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+  }
+  .cat-tab.active {
+    background: #FF8A65;
+    color: #FFF;
+    border-color: #FF8A65;
+    box-shadow: 0 3px 0 #E64A19;
+  }
+  .cat-tab:hover:not(.active) { border-color: #FFB74D; background: #FFF8E1; }
+
+  /* ===== Roll Button ===== */
+  .roll-section { text-align: center; margin-bottom: 20px; }
+
+  .roll-btn {
+    font-family: inherit;
+    font-size: 30px;
+    color: #FFF;
+    background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+    border: 4px solid #C62828;
+    border-radius: 60px;
+    padding: 20px 52px;
+    cursor: pointer;
+    box-shadow: 0 8px 0 #C62828, 0 10px 24px rgba(198,40,40,0.25);
+    transition: all 0.1s ease;
+    letter-spacing: 5px;
+    position: relative;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+  }
+
+  .roll-btn:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 11px 0 #C62828, 0 16px 32px rgba(198,40,40,0.3);
+  }
+
+  .roll-btn:active:not(:disabled) {
+    transform: translateY(6px);
+    box-shadow: 0 2px 0 #C62828, 0 4px 8px rgba(0,0,0,0.1);
+  }
+
+  .roll-btn:disabled {
+    background: #BDBDBD;
+    border-color: #9E9E9E;
+    box-shadow: 0 4px 0 #9E9E9E;
+    cursor: not-allowed;
+    transform: none;
+    letter-spacing: 3px;
+  }
+
+  .roll-btn.rolling {
+    animation: shake 0.08s ease-in-out infinite;
+    background: linear-gradient(135deg, #FF5252, #FF6D3A);
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0) rotate(0); }
+    25% { transform: translateX(-4px) rotate(-2deg); }
+    75% { transform: translateX(4px) rotate(2deg); }
+  }
+
+  .btn-dice {
+    display: inline-block;
+    animation: diceSpin 2s linear infinite;
+    margin: 0 6px;
+  }
+
+  @keyframes diceSpin {
+    0% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(90deg) scale(1.2); }
+    50% { transform: rotate(180deg) scale(1); }
+    75% { transform: rotate(270deg) scale(1.2); }
+    100% { transform: rotate(360deg) scale(1); }
+  }
+
+  /* ===== Result Card ===== */
+  .result-card {
+    background: #FFF;
+    border: 4px solid #FFCC80;
+    border-radius: 26px;
+    padding: 30px 20px 24px;
+    text-align: center;
+    box-shadow: 0 6px 0 #FFB74D, 0 10px 20px rgba(0,0,0,0.06);
+    display: none;
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .result-card.show {
+    display: block;
+    animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.3); opacity: 0; }
+    60% { transform: scale(1.05); }
+    80% { transform: scale(0.95); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .result-card::before {
+    content: '';
+    position: absolute;
+    top: -30px;
+    left: -30px;
+    width: 80px;
+    height: 80px;
+    background: #FFE082;
+    border-radius: 50%;
+  }
+
+  .result-card::after {
+    content: '';
+    position: absolute;
+    bottom: -40px;
+    right: -40px;
+    width: 100px;
+    height: 100px;
+    background: #FFCC80;
+    border-radius: 50%;
+  }
+
+  .result-emoji {
+    font-size: 64px;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .result-label {
+    font-size: 12px;
+    color: #FF8A65;
+    letter-spacing: 3px;
+    margin-bottom: 4px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .result-name {
+    font-size: 30px;
+    color: #5D4037;
+    margin-bottom: 10px;
+    position: relative;
+    z-index: 1;
+    word-break: break-all;
+  }
+
+  .result-tags {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .result-tag {
+    display: inline-block;
+    background: #FFF3E0;
+    border-radius: 12px;
+    padding: 4px 14px;
+    font-size: 13px;
+    color: #E65100;
+    border: 2px solid #FFE0B2;
+    letter-spacing: 1px;
+  }
+
+  .result-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    position: relative;
+    z-index: 1;
+    flex-wrap: wrap;
+  }
+
+  .action-btn {
+    font-family: inherit;
+    font-size: 16px;
+    padding: 11px 26px;
+    border-radius: 40px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 2px;
+    border: 3px solid;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    background: #FFF;
+  }
+
+  .btn-reroll {
+    color: #E65100;
+    border-color: #FFB74D;
+  }
+  .btn-reroll:hover { background: #FFF3E0; transform: translateY(-2px); }
+
+  .btn-navigate {
+    color: #1565C0;
+    border-color: #90CAF9;
+  }
+  .btn-navigate:hover { background: #E3F2FD; transform: translateY(-2px); }
+
+  /* ===== Restaurant List ===== */
+  .list-section { margin-top: 4px; }
+
+  .list-header {
+    font-size: 15px;
+    color: #8D6E63;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 2px;
+    padding: 0 4px;
+  }
+
+  .restaurant-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .restaurant-item {
+    background: #FFF;
+    border: 2px solid #FFECB3;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.2s;
+    box-shadow: 0 2px 0 #E0E0E0;
+    cursor: pointer;
+    display: flex;
+    gap: 0;
+  }
+
+  .restaurant-item:hover {
+    border-color: #FFB74D;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+
+  .restaurant-item.selected {
+    border-color: #FF8A65;
+    border-width: 3px;
+    box-shadow: 0 4px 16px rgba(255,138,101,0.3);
+  }
+
+  .restaurant-photo {
+    width: 90px;
+    min-width: 90px;
+    height: 90px;
+    object-fit: cover;
+    background: #FFF3E0;
+  }
+
+  .restaurant-photo-placeholder {
+    width: 90px;
+    min-width: 90px;
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    background: #FFF3E0;
+  }
+
+  .restaurant-detail {
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  .restaurant-name {
+    font-size: 15px;
+    color: #5D4037;
+    font-weight: bold;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .restaurant-meta {
+    font-size: 11px;
+    color: #BCAAA4;
+    letter-spacing: 1px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .restaurant-footer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 2px;
+  }
+
+  .rating-badge {
+    font-size: 11px;
+    color: #FF8A65;
+    letter-spacing: 1px;
+  }
+
+  .cost-badge {
+    font-size: 11px;
+    color: #8D6E63;
+    letter-spacing: 1px;
+  }
+
+  .distance-badge {
+    background: #FFF3E0;
+    color: #E65100;
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 12px;
+    white-space: nowrap;
+    border: 2px solid #FFE0B2;
+    letter-spacing: 1px;
+    margin-left: auto;
+  }
+
+  .nav-mini-btn {
+    font-family: inherit;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 12px;
+    border: 2px solid #90CAF9;
+    background: #E3F2FD;
+    color: #1565C0;
+    cursor: pointer;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .nav-mini-btn:hover { background: #BBDEFB; }
+
+  /* ===== Empty / Error State ===== */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: #BCAAA4;
+    font-size: 15px;
+    line-height: 2.2;
+    letter-spacing: 1px;
+  }
+
+  .empty-state .big-emoji {
+    font-size: 64px;
+    display: block;
+    margin-bottom: 12px;
+  }
+
+  .retry-link {
+    color: #FF8A65;
+    cursor: pointer;
+    text-decoration: underline;
+    letter-spacing: 1px;
+  }
+
+  /* ===== Spinner ===== */
+  .spinner {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border: 3px solid #FFE0B2;
+    border-top-color: #FF8A65;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* ===== Confetti ===== */
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    font-size: 30px;
+    animation: confettiFall 1.8s ease-out forwards;
+  }
+
+  @keyframes confettiFall {
+    0% {
+      transform: translateY(0) rotate(0deg) scale(1);
+      opacity: 1;
+    }
+    80% { opacity: 1; }
+    100% {
+      transform: translateY(105vh) rotate(720deg) scale(0.2);
+      opacity: 0;
+    }
+  }
+
+  /* ===== Footer ===== */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    color: #D7CCC8;
+    font-size: 11px;
+    letter-spacing: 2px;
+    margin-top: 8px;
+  }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 400px) {
+    .header h1 { font-size: 28px; letter-spacing: 4px; }
+    .header { padding: 24px 16px 18px; border-radius: 24px; }
+    .roll-btn { font-size: 22px; padding: 16px 36px; letter-spacing: 3px; }
+    .result-name { font-size: 24px; }
+    .result-emoji { font-size: 50px; }
+    .header::before, .header::after { font-size: 32px; top: -18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1>等下吃什么</h1>
+    <div class="subtitle">🍜 拯救选择困难症 🍜</div>
+  </div>
+
+  <!-- Location -->
+  <div class="location-card" id="locationCard">
+    <div class="location-emoji" id="locEmoji">📍</div>
+    <div class="location-info">
+      <div class="location-text" id="locationText">📍 输入你的地址开始搜索</div>
+      <div class="location-detail" id="locationDetail"></div>
+      <div class="location-manual" id="locationManual" style="margin-top:6px;">
+        <input type="text" id="addressInput" class="address-input" placeholder="输入地址，如：苏州大学独墅湖校区" autocomplete="off">
+        <div class="suggest-list" id="suggestList"></div>
+      </div>
+    </div>
+    <div class="location-count" id="locationCount"><small>家</small>?</div>
+  </div>
+
+  <!-- 自动定位备选 -->
+  <div style="text-align:center;margin-bottom:12px;">
+    <span style="font-size:11px;color:#BCAAA4;">或试试 </span><span class="manual-toggle" id="manualToggle" onclick="getLocation()">📍 自动定位</span>
+  </div>
+
+  <!-- Category Tabs -->
+  <div class="category-tabs" id="categoryTabs" style="display:none;">
+    <button class="cat-tab active" data-cat="all" onclick="switchCategory('all')">🍴 全部</button>
+    <button class="cat-tab" data-cat="restaurant" onclick="switchCategory('restaurant')">🍜 餐厅</button>
+    <button class="cat-tab" data-cat="cafe" onclick="switchCategory('cafe')">☕ 咖啡奶茶</button>
+  </div>
+  <!-- Roll Button -->
+  <div class="roll-section">
+    <button class="roll-btn" id="rollBtn" disabled onclick="startRoll()">
+      <span class="btn-dice">🎲</span> 帮我选 <span class="btn-dice">🎲</span>
+    </button>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-label">🎯 就决定是你了</div>
+    <div class="result-name" id="resultName"></div>
+    <div class="result-tags" id="resultTags"></div>
+    <div class="result-actions">
+      <button class="action-btn btn-reroll" onclick="startRoll()">🔄 换一个</button>
+      <button class="action-btn btn-navigate" id="navBtn" onclick="openNav()">🗺️ 导航去</button>
+    </div>
+  </div>
+
+  <!-- Restaurant List -->
+  <div class="list-section" id="listSection" style="display:none;">
+    <div class="list-header" id="listHeader">🍴 方圆 <strong style="color:#E65100;">1000米</strong> 的餐厅</div>
+    <div class="restaurant-list" id="restaurantList"></div>
+  </div>
+
+  <div class="footer">🍕 数据来自高德地图 · 结果仅供娱乐 🍕</div>
+</div>
+
+<!-- Confetti Container -->
+<div class="confetti-container" id="confettiContainer"></div>
+
+<script>
+// ==================== DEBUG ====================
+
+// ==================== STATE ====================
+let restaurants = [];
+let filteredRestaurants = [];  // 按分类过滤后的
+let currentCategory = 'all';   // all | restaurant | cafe
+let userLocation = null;
+let selectedRestaurant = null;
+let isRolling = false;
+let suggestTimer = null;
+
+// ==================== EMOJI MAP ====================
+const cuisineEmojis = {
+  'hotpot': '🍲', 'hot_pot': '🍲', '火锅': '🍲',
+  'noodle': '🍜', 'noodles': '🍜', 'ramen': '🍜', '拉面': '🍜', '面': '🍜',
+  'pizza': '🍕', '披萨': '🍕',
+  'burger': '🍔', 'hamburger': '🍔', '汉堡': '🍔',
+  'sushi': '🍣', '寿司': '🍣',
+  'korean': '🥩', '韩国': '🥩', '韩式': '🥩', '烤肉': '🥩',
+  'japanese': '🍱', '日本': '🍱', '日式': '🍱', '居酒屋': '🍶',
+  'italian': '🍝', '意大利': '🍝', 'pasta': '🍝', '意面': '🍝',
+  'cafe': '☕', 'coffee': '☕', '咖啡': '☕',
+  'tea': '🍵', '奶茶': '🧋', '饮品': '🧋', 'bubble_tea': '🧋',
+  'bakery': '🥐', '面包': '🥐', '烘焙': '🥐', '蛋糕': '🎂', 'bread': '🍞',
+  'dessert': '🍰', '甜品': '🍰', 'ice_cream': '🍦', '冰淇淋': '🍦',
+  'fried_chicken': '🍗', '炸鸡': '🍗',
+  'seafood': '🦞', '海鲜': '🦞',
+  'thai': '🍛', '泰国': '🍛',
+  'vietnamese': '🍜', '越南': '🍜', 'pho': '🍜',
+  'indian': '🍛', '印度': '🍛', 'curry': '🍛',
+  'mexican': '🌮', '墨西哥': '🌮', 'taco': '🌮',
+  'fast_food': '🍟', '快餐': '🍟',
+  'barbecue': '🍖', 'bbq': '🍖', '烧烤': '🍖', 'grill': '🍖',
+  'dumplings': '🥟', '饺子': '🥟', '点心': '🥟', 'dim_sum': '🥟',
+  'malatang': '🥘', '麻辣烫': '🥘', '冒菜': '🥘',
+  'bar': '🍺', 'pub': '🍺', '酒吧': '🍺',
+  'vegetarian': '🥗', '素食': '🥗', 'vegan': '🥗', 'salad': '🥗', '沙拉': '🥗',
+  'breakfast': '🥞', '早餐': '🥞',
+  'sandwich': '🥪', '三明治': '🥪',
+  'rice': '🍚', '米饭': '🍚',
+  'bento': '🍱', '便当': '🍱', '盒饭': '🍱',
+  'chinese': '🥡', '中餐': '🥡', '中式': '🥡',
+  'steak': '🥩', '牛排': '🥩',
+  'skewer': '🍢', '串串': '🍢', '关东煮': '🍢',
+  'crab': '🦀', '螃蟹': '🦀',
+  'lobster': '🦞', '龙虾': '🦞',
+  'fondue': '🫕', 'cheese': '🧀', '芝士': '🧀',
+  'ice': '🍧', '刨冰': '🍧',
+  'juice': '🧃', '果汁': '🧃',
+  'restaurant': '🍽️',
+};
+
+const fallbackEmojis = ['🍽️', '🥢', '😋', '🍳', '🥘', '🍲', '🍛', '🍝', '🍜', '🥡', '🫕', '🥗', '🍱', '🧆', '🥙'];
+
+function getEmoji(name, cuisine, type) {
+  const s = (name + ' ' + (cuisine || '') + ' ' + (type || '')).toLowerCase();
+  for (const [key, emoji] of Object.entries(cuisineEmojis)) {
+    if (s.includes(key.toLowerCase())) return emoji;
+  }
+  return fallbackEmojis[Math.floor(Math.random() * fallbackEmojis.length)];
+}
+
+// ==================== LOCATION ====================
+async function getLocation() {
+  const card = document.getElementById('locationCard');
+  const text = document.getElementById('locationText');
+  const emoji = document.getElementById('locEmoji');
+  const detail = document.getElementById('locationDetail');
+
+  card.className = 'location-card loading';
+
+  // 优先尝试 GPS（需要 HTTPS + 用户授权）
+  if (navigator.geolocation) {
+    text.textContent = '正在 GPS 定位…';
+    emoji.textContent = '📡';
+
+    const gpsPromise = new Promise((resolve) => {
+      navigator.geolocation.getCurrentPosition(
+        (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+        () => resolve(null),
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    });
+
+    const gpsResult = await gpsPromise;
+    if (gpsResult) {
+      // GPS 成功！逆地理编码获取地址
+      userLocation = gpsResult;
+      try {
+        const geoResp = await fetch(`/api/geocode?address=${userLocation.lng},${userLocation.lat}`);
+        const geoData = await geoResp.json();
+        if (geoData.geocodes && geoData.geocodes.length > 0) {
+          text.textContent = `📍 ${geoData.geocodes[0].formatted_address || 'GPS 定位'}`;
+        } else {
+          text.textContent = `📍 GPS 定位 (${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)})`;
+        }
+      } catch(e) {
+        text.textContent = `📍 GPS 定位 (${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)})`;
+      }
+      emoji.textContent = '🎯';
+      detail.textContent = 'GPS 精准定位';
+      card.className = 'location-card ready';
+      fetchRestaurants();
+      return;
+    }
+  }
+
+  // GPS 不可用或失败 → 回退到 IP 定位
+  text.textContent = '正在 IP 定位…';
+  emoji.textContent = '🌐';
+
+  try {
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 8000);
+    const resp = await fetch('/api/location', { signal: ctrl.signal });
+    clearTimeout(t);
+    const data = await resp.json();
+    if (data.status === '1' && data.rectangle) {
+      const rects = data.rectangle.split(';');
+      const p1 = rects[0].split(',').map(Number);
+      const p2 = (rects[1] || rects[0]).split(',').map(Number);
+      userLocation = { lng: (p1[0] + p2[0]) / 2, lat: (p1[1] + p2[1]) / 2 };
+      const addr = data.address || [data.province, data.city, data.district].filter(Boolean).join(' ');
+      text.textContent = `📍 ${addr || '已定位'}`;
+      detail.textContent = 'IP 定位 · 可手动调整 →';
+      emoji.textContent = '🌐';
+      card.className = 'location-card ready';
+      fetchRestaurants();
+    } else {
+      throw new Error(data.info || 'IP定位失败');
+    }
+  } catch (e) {
+    text.textContent = '定位失败: ' + e.message;
+    emoji.textContent = '😢';
+    card.className = 'location-card error';
+  }
+}
+
+// ==================== MANUAL ADDRESS INPUT ====================
+
+// 输入联想
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('addressInput').addEventListener('input', function() {
+    clearTimeout(suggestTimer);
+    const kw = this.value.trim();
+    if (kw.length < 2) {
+      document.getElementById('suggestList').classList.remove('show');
+      return;
+    }
+    suggestTimer = setTimeout(() => searchSuggest(kw), 300);
+  });
+});
+
+async function searchSuggest(kw) {
+  try {
+    const resp = await fetch(`/api/suggest?kw=${encodeURIComponent(kw)}`);
+    const data = await resp.json();
+    const list = document.getElementById('suggestList');
+    if (data.tips && data.tips.length > 0) {
+      list.innerHTML = data.tips.slice(0, 6)
+        .map(t => {
+          const loc = (typeof t.location === 'string' && t.location) ? t.location : '';
+          return `<div class="suggest-item" onclick="selectAddress('${escapeHtml(t.name)}','${loc}')">📍 ${escapeHtml(t.name)}${(typeof t.district === 'string' && t.district) ? ' · ' + escapeHtml(t.district) : ''}</div>`;
+        }).join('');
+      list.classList.add('show');
+    } else {
+      list.classList.remove('show');
+    }
+  } catch (e) { /* ignore */ }
+}
+
+// 选中建议地址
+async function selectAddress(name, location) {
+  document.getElementById('addressInput').value = name;
+  document.getElementById('suggestList').classList.remove('show');
+  // 输入框始终可见，无需切换
+
+  if (!location || location === '0,0') {
+    try {
+      const resp = await fetch(`/api/geocode?address=${encodeURIComponent(name)}`);
+      const data = await resp.json();
+      if (data.geocodes && data.geocodes.length > 0) {
+        location = data.geocodes[0].location;
+      }
+    } catch (e) { /* ignore */ }
+  }
+  if (!location || location === '0,0') { alert('未找到该地址，请重新输入'); return; }
+  const [lng, lat] = location.split(',').map(Number);
+  if (!lng || !lat) { alert('坐标解析失败'); return; }
+  userLocation = { lat, lng };
+  const card = document.getElementById('locationCard');
+  const text = document.getElementById('locationText');
+  const emoji = document.getElementById('locEmoji');
+  text.textContent = `📍 ${name}`;
+  emoji.textContent = '📍';
+  card.className = 'location-card ready';
+  fetchRestaurants();
+}
+
+// 用户自己回车搜索
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('addressInput').addEventListener('keydown', async function(e) {
+    if (e.key === 'Enter') {
+      const addr = this.value.trim();
+      if (!addr) return;
+      document.getElementById('suggestList').classList.remove('show');
+      try {
+        const resp = await fetch(`/api/geocode?address=${encodeURIComponent(addr)}`);
+        const data = await resp.json();
+        if (data.geocodes && data.geocodes.length > 0) {
+          const loc = data.geocodes[0].location.split(',').map(Number);
+          userLocation = { lng: loc[0], lat: loc[1] };
+          const card = document.getElementById('locationCard');
+          const text = document.getElementById('locationText');
+          const emoji = document.getElementById('locEmoji');
+          text.textContent = `📍 ${data.geocodes[0].formatted_address || addr}`;
+          emoji.textContent = '📍';
+          card.className = 'location-card ready';
+          fetchRestaurants();
+        } else {
+          alert('未找到该地址，请输入更详细的地址');
+        }
+      } catch (e) {
+        alert('搜索失败: ' + e.message);
+      }
+    }
+  });
+});
+
+// ==================== CATEGORY FILTER ====================
+// 高德 type 分类：餐厅类 vs 咖啡奶茶类
+// 过滤掉公司、停车场、超市等非餐饮结果
+function isJunk(r) {
+  const name = r.name || '';
+  const type = r.type || '';
+  // 黑名单关键词（名称或分类中包含这些的过滤掉）
+  const blacklist = [
+    '公司', '有限公司', '集团', '停车', '物业', '超市', '便利店',
+    '银行', '医院', '药房', '药店', '公厕', '厕所', '派出所',
+    '街道办事处', '居委会', '村委会', '政府', '法院', '税务局',
+    '幼儿园', '培训',
+    '酒店', '宾馆', '旅馆', '住宿', '客房', '如家', '汉庭', '全季', '锦江之星',
+    '洗浴', '桑拿', 'KTV', '网吧', '会所',
+    '加油站', '充电站', '汽修', '洗车', '4S店',
+    '五金', '建材', '装饰', '房产', '中介',
+    '烟酒', '彩票', '福彩', '体彩',
+  ];
+  const combined = name + type;
+  return blacklist.some(w => combined.includes(w));
+}
+
+function isCafe(r) {
+  // 服务端已用关键词搜索标记咖啡奶茶类，直接判断 _source
+  return r._source === 'cafe';
+}
+
+function isRestaurant(r) {
+  return r._source !== 'cafe';
+}
+
+function switchCategory(cat) {
+  currentCategory = cat;
+  // Update tab styles
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.cat-tab[data-cat="${cat}"]`).classList.add('active');
+
+  // Filter
+  if (cat === 'all') {
+    filteredRestaurants = restaurants;
+  } else if (cat === 'cafe') {
+    filteredRestaurants = restaurants.filter(r => isCafe(r));
+  } else if (cat === 'restaurant') {
+    filteredRestaurants = restaurants.filter(r => isRestaurant(r));
+  }
+
+  // Update list and count
+  const countEl = document.getElementById('locationCount');
+  countEl.innerHTML = `<small>家</small>${filteredRestaurants.length}`;
+  countEl.className = filteredRestaurants.length > 0 ? 'location-count has-data' : 'location-count';
+  document.getElementById('rollBtn').disabled = filteredRestaurants.length === 0;
+  renderList(document.getElementById('restaurantList'));
+  // Hide old result
+  document.getElementById('resultCard').classList.remove('show');
+}
+
+// ==================== FETCH RESTAURANTS ====================
+let searchLock = false;
+async function fetchRestaurants() {
+  if (!userLocation) return;
+  searchLock = true;
+  setTimeout(() => { searchLock = false; }, 15000); // 15秒后自动解锁
+
+  const card = document.getElementById('locationCard');
+  const text = document.getElementById('locationText');
+  const emoji = document.getElementById('locEmoji');
+  const countEl = document.getElementById('locationCount');
+  const listSection = document.getElementById('listSection');
+  const listEl = document.getElementById('restaurantList');
+
+  document.getElementById('listHeader').textContent = '🔍 正在搜索周边…';
+  emoji.textContent = '🔍';
+  countEl.innerHTML = '<small>家</small>…';
+  countEl.className = 'location-count';
+
+  // 通过本地服务器代理调用高德周边搜索
+  const url = `/api/restaurants?lng=${userLocation.lng}&lat=${userLocation.lat}`;
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    let resp;
+    try {
+      resp = await fetch(url, { signal: controller.signal });
+    } finally {
+      clearTimeout(timeoutId);
+    }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
+
+    const rawCount = (data.pois || []).length;
+    if (data.status !== '1') throw new Error(data.info || '搜索失败');
+
+    restaurants = (data.pois || []).map(poi => {
+      const [lng, lat] = (poi.location || '0,0').split(',').map(Number);
+      const dist = parseFloat(poi.distance) || haversine(userLocation.lat, userLocation.lng, lat, lng);
+      // 高德 type 分类映射
+      const typeMap = {
+        '050000': '中餐', '060000': '西餐', '070000': '日韩', '080000': '东南亚',
+        '090000': '咖啡甜品', '100000': '小吃快餐', '110000': '火锅', '120000': '烧烤',
+        '130000': '酒吧', '140000': '茶馆', '150000': '自助餐', '160000': '海鲜',
+        '170000': '面包甜点', '180000': '面馆', '190000': '素食', '200000': '特色',
+        '210000': '冷饮店', '220000': '美食场所',
+      };
+      let cuisine = '';
+      for (const [code, label] of Object.entries(typeMap)) {
+        if ((poi.typecode || '').startsWith(code)) { cuisine = label; break; }
+      }
+      return {
+        id: poi.id,
+        name: poi.name,
+        cuisine: cuisine || poi.type || '',
+        type: poi.type || '',
+        typecode: poi.typecode || '',
+        _source: poi._source || 'rest',
+        lat, lng,
+        distance: dist,
+        address: poi.address || '',
+        tel: poi.tel || '',
+        rating: poi.biz_ext?.rating || '',
+        cost: poi.biz_ext?.cost || '',
+        photos: poi.photos || [],
+      };
+    });
+
+    let before = restaurants.length;
+    restaurants = restaurants.filter(r => {
+      const keep = r.lat && r.lng && (r.distance ?? 999) <= 1000;
+      return keep;
+    });
+
+    before = restaurants.length;
+    restaurants = restaurants.filter(r => {
+      const junk = isJunk(r);
+      return !junk;
+    });
+
+    restaurants.sort((a, b) => (a.distance ?? 9999) - (b.distance ?? 9999));
+
+    // Apply category filter
+    filteredRestaurants = restaurants;
+    currentCategory = 'all';
+    document.querySelectorAll('.cat-tab').forEach(t => t.classList.remove('active'));
+    const allTab = document.querySelector('.cat-tab[data-cat="all"]');
+    if (allTab) allTab.classList.add('active');
+
+    // Update UI
+    const cafeCount = restaurants.filter(r => isCafe(r)).length;
+    const restCount = restaurants.filter(r => isRestaurant(r)).length;
+    countEl.innerHTML = `<small>家</small>${restaurants.length}`;
+    countEl.className = restaurants.length > 0 ? 'location-count has-data' : 'location-count';
+
+    if (restaurants.length > 0) {
+      document.getElementById('listHeader').innerHTML = `🍴 方圆 <strong style="color:#E65100;">1000米</strong> · 餐厅 ${restCount} 家 · ☕ 咖啡奶茶 ${cafeCount} 家`;
+      emoji.textContent = '✅';
+      card.className = 'location-card ready';
+      document.getElementById('rollBtn').disabled = false;
+      document.getElementById('categoryTabs').style.display = 'flex';
+      listSection.style.display = 'block';
+      renderList(listEl);
+      searchLock = false;
+    } else {
+      searchLock = false;
+      document.getElementById('listHeader').textContent = '方圆1000米内没有找到餐厅 😢';
+      emoji.textContent = '🔍';
+      card.className = 'location-card';
+      document.getElementById('rollBtn').disabled = true;
+      document.getElementById('categoryTabs').style.display = 'none';
+      listSection.style.display = 'block';
+      listEl.innerHTML = `<div class="empty-state">
+        <span class="big-emoji">🍽️</span>附近好像没什么吃的<br>换个地方试试吧！
+      </div>`;
+    }
+  } catch (err) {
+    searchLock = false;
+    console.error('Amap search error:', err);
+    document.getElementById('listHeader').textContent = '搜索失败，请稍后重试';
+    emoji.textContent = '⚠️';
+    card.className = 'location-card error';
+    countEl.innerHTML = '<small>家</small>!';
+    listSection.style.display = 'block';
+    listEl.innerHTML = `<div class="empty-state">
+      <span class="big-emoji">😵</span>搜索出错了<br><span class="retry-link" onclick="fetchRestaurants()">点此重试</span>
+    </div>`;
+  }
+}
+
+function renderList(listEl) {
+  const list = (currentCategory === 'all') ? restaurants : filteredRestaurants;
+  if (list.length === 0) {
+    listEl.innerHTML = `<div class="empty-state"><span class="big-emoji">🍽️</span>这个分类下没有找到<br>换个分类试试吧！</div>`;
+    return;
+  }
+  listEl.innerHTML = list.map((r, i) => {
+    const photoUrl = (r.photos && r.photos.length > 0) ? r.photos[0].url : '';
+    const photoHtml = photoUrl
+      ? `<img class="restaurant-photo" src="${photoUrl}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';" loading="lazy"><div class="restaurant-photo-placeholder" style="display:none;">${getEmoji(r.name, r.cuisine, r.type)}</div>`
+      : `<div class="restaurant-photo-placeholder">${getEmoji(r.name, r.cuisine, r.type)}</div>`;
+    const rating = r.rating ? `⭐ ${r.rating}` : '';
+    const cost = r.cost ? `💰 ¥${r.cost}` : '';
+    const dist = r.distance != null ? fmtDist(r.distance) : '';
+    return `
+    <div class="restaurant-item" id="item-${r.id}" onclick="selectRestaurant('${r.id}')" style="animation: popIn 0.35s ease-out ${i * 0.025}s both;">
+      ${photoHtml}
+      <div class="restaurant-detail">
+        <div class="restaurant-name" title="${escapeHtml(r.name)}">${escapeHtml(r.name)}</div>
+        <div class="restaurant-meta">${escapeHtml(r.cuisine || r.type?.replace(/_/g, ' ') || '餐厅')}${r.address ? ' · ' + escapeHtml(r.address.slice(0, 20)) : ''}</div>
+        <div class="restaurant-footer">
+          ${rating ? `<span class="rating-badge">${rating}</span>` : ''}
+          ${cost ? `<span class="cost-badge">${cost}</span>` : ''}
+          ${dist ? `<span class="distance-badge">${dist}</span>` : ''}
+          <button class="nav-mini-btn" onclick="event.stopPropagation();openNav('${r.id}')">🗺️ 导航</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// 点击列表项选中/导航
+function selectRestaurant(id) {
+  const r = restaurants.find(p => p.id === id);
+  if (!r) return;
+
+  // 高亮选中项
+  document.querySelectorAll('.restaurant-item').forEach(el => el.classList.remove('selected'));
+  const item = document.getElementById('item-' + id);
+  if (item) item.classList.add('selected');
+
+  // 设为选中结果
+  selectedRestaurant = r;
+  const card = document.getElementById('resultCard');
+  const emojiEl = document.getElementById('resultEmoji');
+  const nameEl = document.getElementById('resultName');
+  const tagsEl = document.getElementById('resultTags');
+
+  emojiEl.textContent = getEmoji(r.name, r.cuisine, r.type);
+  nameEl.textContent = r.name;
+  const tags = [];
+  if (r.cuisine) tags.push(r.cuisine);
+  if (r.rating) tags.push('⭐ ' + r.rating);
+  if (r.cost) tags.push('💰 ¥' + r.cost);
+  if (r.distance != null) tags.push(fmtDist(r.distance));
+  tagsEl.innerHTML = tags.map(t => `<span class="result-tag">${escapeHtml(t)}</span>`).join('');
+
+  card.style.display = 'block';
+  void card.offsetWidth;
+  card.classList.add('show');
+  spawnConfetti();
+}
+
+// ==================== UTILS ====================
+function haversine(lat1, lng1, lat2, lng2) {
+  const R = 6371000;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLng = (lng2 - lng1) * Math.PI / 180;
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function fmtDist(m) {
+  if (m < 1000) return Math.round(m) + 'm';
+  return (m / 1000).toFixed(1) + 'km';
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ==================== ROLL ====================
+function startRoll() {
+  if (isRolling || filteredRestaurants.length === 0) return;
+
+  isRolling = true;
+  const btn = document.getElementById('rollBtn');
+  const card = document.getElementById('resultCard');
+  const nameEl = document.getElementById('resultName');
+  const emojiEl = document.getElementById('resultEmoji');
+  const tagsEl = document.getElementById('resultTags');
+
+  btn.classList.add('rolling');
+  btn.disabled = true;
+  card.classList.remove('show');
+  card.style.display = 'none';
+
+  let tick = 0;
+  const total = 12;
+
+  function next() {
+    const r = filteredRestaurants[Math.floor(Math.random() * filteredRestaurants.length)];
+    nameEl.textContent = r.name;
+    emojiEl.textContent = getEmoji(r.name, r.cuisine, r.type);
+    tick++;
+
+    if (tick < total) {
+      setTimeout(next, 50 + tick * 8);
+    } else {
+      // Final result
+      selectedRestaurant = filteredRestaurants[Math.floor(Math.random() * filteredRestaurants.length)];
+      nameEl.textContent = selectedRestaurant.name;
+      emojiEl.textContent = getEmoji(selectedRestaurant.name, selectedRestaurant.cuisine, selectedRestaurant.type);
+
+      const tags = [];
+      if (selectedRestaurant.cuisine) tags.push(selectedRestaurant.cuisine);
+      if (selectedRestaurant.type) tags.push(selectedRestaurant.type.replace(/_/g, ' '));
+      if (selectedRestaurant.distance != null) tags.push(fmtDist(selectedRestaurant.distance));
+      tagsEl.innerHTML = tags.map(t => `<span class="result-tag">${escapeHtml(t)}</span>`).join('');
+
+      card.style.display = 'block';
+      void card.offsetWidth;
+      card.classList.add('show');
+
+      btn.classList.remove('rolling');
+      btn.disabled = false;
+      isRolling = false;
+
+      spawnConfetti();
+    }
+  }
+
+  next();
+}
+
+// ==================== NAVIGATION ====================
+function openNav(restaurantId) {
+  let r;
+  if (restaurantId) {
+    r = restaurants.find(p => p.id === restaurantId);
+  } else {
+    r = selectedRestaurant;
+  }
+  if (!r?.lat || !r?.lng) return;
+
+  const name = encodeURIComponent(r.name);
+  const { lat, lng } = r;
+
+  // 高德地图网页版导航
+  window.open(`https://uri.amap.com/navigation?to=${lng},${lat},${name}&mode=car&callnative=1`, '_blank');
+}
+
+// ==================== CONFETTI ====================
+function spawnConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const items = ['🎉','🎊','✨','🌟','💫','🍕','🍔','🍜','🍣','🎈','💖','🥳','🍲','😋','🧋','🍰','🥡'];
+
+  for (let i = 0; i < 35; i++) {
+    setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'confetti-piece';
+      el.textContent = items[Math.floor(Math.random() * items.length)];
+      el.style.left = (Math.random() * 90 + 5) + '%';
+      el.style.top = -(Math.random() * 200 + 20) + 'px';
+      el.style.animationDuration = (1.2 + Math.random() * 2.2) + 's';
+      el.style.animationDelay = (Math.random() * 0.3) + 's';
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }, i * 35);
+  }
+}
+
+// ==================== INIT ====================
+// 不再自动获取位置，等待用户点击位置卡片触发 getLocation()
+</script>
+
+</body>
+</html>
