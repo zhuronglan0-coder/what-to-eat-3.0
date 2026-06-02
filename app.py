@@ -1,7 +1,7 @@
 from flask import Flask, request, jsonify
 import urllib.request, urllib.parse, ssl, json, os, re, concurrent.futures
 
-AMAP_KEY = os.environ['AMAP_KEY']
+AMAP_KEY = os.environ.get('AMAP_KEY', '')
 SSL_CTX = ssl.create_default_context()
 SSL_CTX.check_hostname = False
 SSL_CTX.verify_mode = ssl.CERT_NONE
@@ -35,7 +35,10 @@ app = Flask(__name__)
 # 读取 index.html（相对于项目根目录）
 import pathlib
 _html = pathlib.Path(__file__).parent.parent / 'index.html'
-INDEX_HTML = _html.read_text(encoding='utf-8')
+try:
+    INDEX_HTML = _html.read_text(encoding='utf-8')
+except Exception:
+    INDEX_HTML = '<h1>🍔 等下吃什么？</h1><p>页面加载失败，请检查部署。</p>'
 
 @app.route('/')
 def index():
